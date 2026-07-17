@@ -13,6 +13,7 @@ public struct LyricLyFirstGroundHitDistancesJob : IJobParallelFor
     public NativeHashMap<int, int> globalTerrainLayerIndicesPerLevelTerrainLayer;
     public NativeArray<float> allTerrainLayerWeights;
     public NativeArray<float> allTerrainHeights;
+    public NativeArray<int> allTerrainOverrides;
     public NativeList<BoundsManager.SecondaryOutOfBoundsHazardInstance> secondaryOutOfBoundsHazards;
     public NativeList<BoundsManager.LevelHazardInstance> levelHazards;
     public NativeArray<PlayerGolfer.SwingDistanceEstimation> estimatedDistances;
@@ -36,6 +37,7 @@ public struct LyricLyFirstGroundHitDistancesJob : IJobParallelFor
         this.globalTerrainLayerIndicesPerLevelTerrainLayer = origJob.globalTerrainLayerIndicesPerLevelTerrainLayer;
         this.allTerrainLayerWeights = origJob.allTerrainLayerWeights;
         this.allTerrainHeights = origJob.allTerrainHeights;
+        this.allTerrainOverrides = origJob.allTerrainOverrides;
         this.secondaryOutOfBoundsHazards = origJob.secondaryOutOfBoundsHazards;
         this.levelHazards = origJob.levelHazards;
         this.estimatedDistances = origJob.estimatedDistances;
@@ -92,7 +94,12 @@ public struct LyricLyFirstGroundHitDistancesJob : IJobParallelFor
         {
             float heightAt = jobsTerrain.GetHeightAt(endPos, this.allTerrainHeights);
             var point = new float3(endPos.x, heightAt, endPos.y);
-            if (BoundsJobHelper.IsInOrOverLevelHazard(
+            int overrideGlobalLayerIndex = jobsTerrain.GetOverrideGlobalLayerIndexAt(endPos, this.allTerrainOverrides);
+            if (overrideGlobalLayerIndex >= 0)
+            {
+                terrainLayer = (TerrainLayer)overrideGlobalLayerIndex;
+            }
+            else if (BoundsJobHelper.IsInOrOverLevelHazard(
                 point,
                 this.levelHazards,
                 out bool isOverHazard, out _, out LevelHazardType hazardType, out _
@@ -115,8 +122,8 @@ public struct LyricLyFirstGroundHitDistancesJob : IJobParallelFor
                 }
                 else
                 {
-                    int dominantLayerIndexAt = jobsTerrain.GetDominantLayerIndexAt(endPos, this.allTerrainLayerWeights);
-                    if (this.globalTerrainLayerIndicesPerLevelTerrainLayer.TryGetValue(dominantLayerIndexAt, out var tl))
+                    int dominantLayerLevelIndexAt = jobsTerrain.GetDominantLayerLevelIndexAt(endPos, this.allTerrainLayerWeights);
+                    if (this.globalTerrainLayerIndicesPerLevelTerrainLayer.TryGetValue(dominantLayerLevelIndexAt, out var tl))
                     {
                         terrainLayer = (TerrainLayer)tl;
                     }

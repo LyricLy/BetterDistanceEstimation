@@ -17,7 +17,7 @@ public class PlayerGolferHooks
     [MonoDetourHookInitialize]
     static void Init()
     {
-        Md.PlayerGolfer._OnBUpdate_g__UpdateHoleDistanceEstimationForOwnBall_176_4.ILHook(ILHook_CallOurJob);
+        Md.PlayerGolfer._OnBUpdate_g__UpdateHoleDistanceEstimationForOwnBall_184_4.ILHook(ILHook_CallOurJob);
     }
 
     static void ILHook_CallOurJob(ILManipulationInfo info)
