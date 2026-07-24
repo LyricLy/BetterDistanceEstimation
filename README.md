@@ -8,6 +8,9 @@ It's a small change: when the player and flag are at different heights, the heig
 
 ## Changelog
 
+### 0.2.8
+Compatibility with Hotfix #6
+
 ### 0.2.7
 Compatibility with Attack on City update
 

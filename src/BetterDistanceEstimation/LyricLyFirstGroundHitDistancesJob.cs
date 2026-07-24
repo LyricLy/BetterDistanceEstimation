@@ -100,8 +100,8 @@ public struct LyricLyFirstGroundHitDistancesJob : IJobParallelFor
                 terrainLayer = (TerrainLayer)overrideGlobalLayerIndex;
             }
             else if (BoundsJobHelper.IsInOrOverLevelHazard(
-                point,
-                this.levelHazards,
+                ref point,
+                ref this.levelHazards,
                 out bool isOverHazard, out _, out LevelHazardType hazardType, out _
             ) && !isOverHazard)
             {
@@ -110,8 +110,8 @@ public struct LyricLyFirstGroundHitDistancesJob : IJobParallelFor
             else
             {
                 BoundsJobHelper.IsInOutOfBoundsHazard(
-                    point,
-                    this.secondaryOutOfBoundsHazards,
+                    ref point,
+                    ref this.secondaryOutOfBoundsHazards,
                     this.mainOutOfBoundsHazardHeight,
                     this.mainOutOfBoundsHazardType,
                     out _, out var hazardType2, out _
